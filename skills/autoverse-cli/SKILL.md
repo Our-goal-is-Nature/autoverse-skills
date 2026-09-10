@@ -2,7 +2,7 @@
 name: autoverse-cli
 description: 仅在用户要安装、配置、调用或排障 Autoverse CLI 本身时使用，处理登录、凭证 profile、账户与点数、命令语法、JSON/退出码和原子命令合同。不要因普通“找论文、做开题、沿种子扩展”请求单独触发。
 metadata:
-  version: 0.2.5
+  version: 0.2.6
 ---
 
 # Autoverse CLI
@@ -15,7 +15,7 @@ Autoverse 的系统层 Skill。只负责让 Agent 正确安装、登录、发现
 scholar-relay API → autoverse CLI
 ```
 
-CLI 是唯一稳定执行面。没有 MCP 产品路径。
+CLI 是唯一稳定执行面。
 
 ## 何时使用
 
@@ -45,8 +45,6 @@ autoverse --help
 ```text
 pipx upgrade autoverse
 ```
-
-不要安装或配置 MCP；0.2.0 起 CLI 只有 `autoverse` 入口。
 
 ## 登录与凭证
 
@@ -156,4 +154,3 @@ autoverse topup
 - 使用了正确的全局旗标位置；
 - Agent 调用采用 `--json --quiet`；
 - 错误按 code 和 retryable 处理；
-- 没有调用或重新引入 MCP。
