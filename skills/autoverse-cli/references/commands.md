@@ -18,7 +18,7 @@ autoverse [--json] [--quiet] [--api-base URL] [--api-key KEY] [--profile NAME] <
 | `logout` | 0 | `{status}` |
 | `whoami` | 0 | `{identity,email,balance}` |
 | `usage` | 0 | `{balance,prices}` |
-| `topup` | 0 | `{account_email,packs}` |
+| `topup` | 0 | 默认引导返回 `{account_email,packs}`；指定 `--plan <plus|pro|ultra|test>` 时返回 `{order_id,out_trade_no,credits,cost_yuan,pay_url,qr_code}` |
 | `update` | 0 | `{current,latest,update_available,command,url}` |
 
 `login --no-browser` 会在等待回调时向终端展示授权 URL，只用于人读模式；不得与 `--json` 组合。
