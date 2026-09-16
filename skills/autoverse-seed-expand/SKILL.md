@@ -2,7 +2,7 @@
 name: autoverse-seed-expand
 description: 用户已经给出一篇具体论文的题名、简称、DOI、PMID、PMCID、arXiv 或 Semantic Scholar ID，或给出作者姓名、ORCID，希望理解该论文的参考文献、后续引用与相关工作，或查找该作者的其他著作时使用。用户只有较宽的研究方向、尚未给出具体论文或作者时不要使用。
 metadata:
-  version: 0.3.1
+  version: 0.3.2
 ---
 
 # Autoverse Seed Expand
@@ -14,7 +14,7 @@ metadata:
 - 检索开始前，Agent 先运行 `autoverse --json --quiet whoami`。该命令能返回已登录账户或平台密钥时，Agent 方可继续。该命令返回 `NOT_AUTHENTICATED` 或显示未登录时，Agent 停止检索，告知用户执行 `autoverse login` 或设置 `AUTOVERSE_API_KEY`，待用户确认后再继续。Agent 不要代为打开登录流程。
 - Agent 先确认用户要的是沿一篇给定论文扩展引文，或沿一位给定作者查找著作，而不是撰写文献综述，也不是整理开题前的研究认识。用户未说明的范围，Agent 按下列默认继续，并在对话中说明所用默认。Agent 不必为已给出的信息再问一轮。
 - 默认如下。Agent 以近五年文献为主，题目的奠基研究仍纳入。Agent 只依据摘要作判断。Agent 交文稿（`.md`）与证据表（`.csv`），不交 PDF。
-- 用户给出 DOI、PMID、PMCID、arXiv 编号或 Semantic Scholar ID 时，Agent 用 `resolve` 认篇。用户只给出题名、简称，或篇目身份尚不确定时，Agent 先用 `search` 检索，比较题名、作者和年份后再认篇。用户给出作者姓名时，Agent 用 `authors` 认人，比较返回的作者记录后再继续。用户给出 ORCID 时，Agent 仍用姓名调用 `authors`，并在对话中用该 ORCID 核对作者身份。Agent 不得臆造 `authors` 的其他旗标。用户先给出一篇论文、再要求查看该文作者的其他著作时，Agent 先认篇，从 `resolve` 或 `batch` 取得作者姓名，再用 `authors` 认人，然后检索该作者的其他著作。
+- 用户给出 DOI、PMID、PMCID、arXiv 编号或 Semantic Scholar ID 时，Agent 用 `resolve` 认篇。用户只给出题名、简称，或篇目身份尚不确定时，Agent 先用 `search` 检索（必要时结合 `--author` 或 `--year-from` 精确消歧），比较题名、作者和年份后再认篇。用户给出作者姓名时，Agent 用 `authors` 认人，比较返回的作者记录后再继续。用户给出 ORCID 时，Agent 仍用姓名调用 `authors`，并在对话中用该 ORCID 核对作者身份。Agent 不得臆造 `authors` 的其他旗标。用户先给出一篇论文、再要求查看该文作者的其他著作时，Agent 先认篇，从 `resolve` 或 `batch` 取得作者姓名，再用 `authors` 认人，然后检索该作者的其他著作。
 - 出发对象为论文时，Agent 按用户关心的问题分别检索参考文献、后续引用或相近工作。出发对象为作者时，Agent 先确认作者身份，再检索该作者的著作，并对有价值的篇目继续检索参考文献、后续引用或相近工作。同名作者尚未分辨清楚时，Agent 先核对该作者的所属机构、合作者或代表作。Agent 不得把不同人的著作写成同一份名单。Agent 依检索结果修改检索式。Agent 不得以调用次数或检索排序代替对文献的判断。
 - 除下列示例外的参数，或命令不能执行时，Agent 再读取 `autoverse-cli` 或命令说明。Agent 不臆测选项名称。
 - Agent 发现文献、认篇与认人只走下列 Autoverse 命令。Agent 不得把网页检索或其他站点当作发现文献的入口。Agent 不得打开出版页补题录。
@@ -25,6 +25,7 @@ metadata:
 ```text
 autoverse --json --quiet whoami
 autoverse --json --quiet search "<title or topic>"
+autoverse --json --quiet search "<title>" --author "<author name>"
 autoverse --json --quiet authors "<author name>"
 autoverse --json --quiet resolve <prefixed-id>
 autoverse --json --quiet batch -f ids.txt
@@ -47,7 +48,7 @@ autoverse --json --quiet api -X GET /v1/usage
 
 文稿中的论断与文献要点，须能回到 Autoverse 已核验的篇目。摘要只支持摘要所能支持的判断。写入文稿或证据表的标识符须经 `resolve` 或 `batch` 认篇。认不上的篇目，Agent 不得当作已引用文献。Agent 不得编造 PMID、DOI、题名、作者或研究结论。
 
-题录中的短摘要仅供筛选。Agent 撰写前须阅读完整摘要及已返回字段。作者、年份、会议或期刊取自 `search`、`resolve` 或 `batch`。`search` 若只给出第一作者，Agent 用 `resolve` 或 `batch` 取全作者。被引次数、文献类型：精选命令已给出则采用，未给出再用上列 `api`。仍缺的栏留空。Agent 不写「未返回」。Agent 不打开网页补填。Agent 不按被引排序。
+题录中的短摘要仅供筛选。Agent 撰写前须阅读完整摘要及已返回字段。作者、年份、会议或期刊取自 `search`、`resolve` 或 `batch`。收录目录、评级事实与 OA 链接已在 `resolve` 和 `batch` 中完整返回。`search` 若只给出第一作者，Agent 用 `resolve` 或 `batch` 取全作者。被引次数、文献类型：精选命令已给出则采用，未给出再用上列 `api`。仍缺的栏留空。Agent 不写「未返回」。Agent 不打开网页补填。Agent 不按被引排序。
 
 无合法开放获取全文时，判断止于摘要。Agent 不得绕过订阅或付费墙。
 

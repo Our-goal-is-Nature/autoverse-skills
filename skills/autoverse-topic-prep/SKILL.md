@@ -2,7 +2,7 @@
 name: autoverse-topic-prep
 description: 用户只有一个较宽的研究方向、还没有种子论文，希望了解领域、找到入门切口、确定该读的论文，或整理开题前的研究认识时使用。已有具体论文并要沿引用关系扩展时不要使用。
 metadata:
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # Autoverse Topic Prep
@@ -14,6 +14,7 @@ metadata:
 - 先理解用户接下来要做的决定，例如选切口、和导师讨论、安排阅读或准备开题。只有范围差异会明显改变结果时，才集中问一个简短问题；其余使用合理默认继续。
 - 把宽方向拆成互补的研究问题，例如概念与边界、主要方法、评价方式、应用、争议和近期变化。分面用于打开不同视角，不是固定数量或同义词替换任务。
 - 使用 Autoverse 反复检索、解析和追踪有价值的线索；根据结果调整关键词、扩大或收窄范围，不以调用次数或搜索排名代替研究判断。
+- 探索时充分结合权威收录目录（如 `--ccf A`、`--cast T1`、`--pku`）锁定领域顶尖成果，配合 `--type review` 快速建立全景认知，利用 `--oa` 优先标记可直接获取全文的文献。
 - 使用 Agent 原生网络搜索发现新工作、澄清术语，并打开 DOI、出版社、会议、PubMed 或 arXiv 等官方页面核验关键记录。Autoverse 与网络可以交替使用。
 - 综合比较论文的研究问题、方法、数据、评价方式、结论与局限，形成领域结构、关键分歧和建议起点，而不是生成一份未经分析的论文列表。
 
@@ -21,6 +22,8 @@ metadata:
 
 ```text
 autoverse --json --quiet search "<research question>"
+autoverse --json --quiet search "<topic>" --type review --limit 5
+autoverse --json --quiet search "<topic>" --ccf A --year-from 2023
 autoverse --json --quiet resolve <prefixed-id>
 autoverse --json --quiet related <paper-id> --via similar
 ```
@@ -38,7 +41,7 @@ autoverse --json --quiet related <paper-id> --via similar
 根据内容选择合适组合，例如：
 
 - 领域地图或概念关系；
-- 核心论文比较表；
+- 核心论文比较表（包含发表刊物、权威分级与关键结论）；
 - 方法演进或时间线；
 - 建议阅读顺序与入门切口；
 - 主要争议、证据空缺和适合与导师确认的问题。

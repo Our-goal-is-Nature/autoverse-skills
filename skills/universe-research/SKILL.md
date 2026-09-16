@@ -2,7 +2,7 @@
 name: universe-research
 description: 用户要对计算机科学、医学或工科问题做文献研究、撰写综述并交出证据表时使用。用户已给出一篇具体论文或一位作者、并要沿引文或著作扩展时不要使用。
 metadata:
-  version: 0.3.3
+  version: 0.4.0
 ---
 
 # Universe Research
@@ -15,6 +15,7 @@ metadata:
 
 ```text
 autoverse --json --quiet search "<research question>" --domain <见对应 reference>
+autoverse --json --quiet search "<query>" --ccf A --conference --year-from <year>
 autoverse --json --quiet resolve <prefixed-id>
 autoverse --json --quiet batch -f <本次任务标识文件>
 ```
@@ -39,6 +40,7 @@ autoverse --json --quiet api -X GET /v1/usage
 - Agent 先判定本题属于计算机科学、医学或工科。用户已说明学科时，Agent 不再追问。学科无法由题目判定时，Agent 只问一个简短问题。Agent 读完对应 reference 后再检索。
 - 主题检索以近五年为主，题目的奠基研究仍纳入。摘要为空的篇目不得据以写结论。Agent 的交付物为：综述（`.md`）与证据表（`.csv`），不交 PDF。
 - Agent 按该学科 reference 中的检索角度拆开总问题。各角度分别检索。宽检索式噪声大、或要把某一已知工作找回来时，改用完整题名检索，不加年份窗。Agent 先按 DOI 去重；没有 DOI 时，只有题名、主要作者和年份均一致才视为同一工作。该学科 reference 列出的别名均须纳入检索式。同一工作的预印本与正式发表文本并列时，Agent 只保留正式发表。
+- 检索时结合学科权威目录标签（如 CCF 分级、科协目录、北大核心）与文献类型（综述/期刊/会议）精筛候选篇目。
 - Agent 用 Autoverse 多次检索。Agent 依结果修改检索式。Agent 不得以调用次数或检索排序代替对文献的判断。
 - Agent 查找文献时，先用 Autoverse 检索。网页检索与出版方、会议、PubMed 或 arXiv 等官方页面，可用于补充检索，并核对该页上已经写出的题录。
 - Agent 核验题录时，把拟写入综述或证据表的标识写入系统临时目录中的本次任务文件（文件名含任务短名或日期，不用固定名 `ids.txt`），用 `batch` 一次核验。Agent 不要对每篇单独核验。网页不能证明两篇论文之间的参考文献关系或后续引用关系。写入综述或证据表的 DOI、PMID、PMCID 或 arXiv 编号，须通过 `batch` 核验。核验不上的篇目，Agent 不得当作已引用文献。`batch` 成功但题名、作者或摘要与拟引工作不一致的条目，Agent 剔除。`batch` 成功包须保存为 JSON，供编译引用。

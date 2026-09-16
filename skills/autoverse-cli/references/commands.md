@@ -27,7 +27,7 @@ autoverse [--json] [--quiet] [--api-base URL] [--api-key KEY] [--profile NAME] <
 
 | 命令 | 点数 | 主要参数 | 机器 data |
 |---|---:|---|---|
-| `search` | 1；expanded 2；cursor 0 | query、domain、mode、year-from、year-to、type、limit、cursor | PaperCard 列表、next_cursor |
+| `search` | 1；expanded 2；cursor 0 | query、domain、mode、year-from、year-to、type、exclude、ccf、cast、pku、cscd、cssci、abdc、cas、jcr、directory、conference、journal、author、oa、title-only、detailed、fields、limit、cursor | PaperCard 列表、next_cursor |
 | `resolve` | 1 | prefixed identifier | PaperDetail |
 | `batch` | 1/调用 | `-f/--file`，1–50 ID | identifier + PaperDetail/error |
 | `authors` | 1 | name | 完整 AuthorCard 列表 |
@@ -36,27 +36,46 @@ autoverse [--json] [--quiet] [--api-base URL] [--api-key KEY] [--profile NAME] <
 
 ## Search
 
-首屏：
+首屏标准调用：
 
 ```text
 autoverse --json --quiet search "<query>" --limit 20
 ```
 
-`--domain`：`auto|medicine|computer_science`
+### 多维过滤选项
 
-`--mode`：`auto|relevance|systematic|expanded`
+- `--domain`：`auto|medicine|computer_science`
+- `--mode`：`auto|relevance|systematic|expanded`
+- `--year-from`、`--year-to`：包含起止年份的闭区间；可只提供一端。不要使用已移除的 `--year`。
+- `--type`：`journal_article|review|meta_analysis|clinical_trial|case_report`，可重复。
+- `--exclude`：排除包含指定词汇的论文，如 `--exclude survey`，可重复。
+- `--ccf`：中国计算机学会刊会评级，如 `--ccf A`、`--ccf B`、`--ccf C`，可重复（OR 并集）。
+- `--cast`：中国科协高质量科技期刊分级，如 `--cast T1`、`--cast T2`、`--cast T3`，可重复。
+- `--pku`：北京大学《中文核心期刊要目总览》收录期刊过滤布尔开关。
+- `--cscd`：中国科学引文数据库分级，可选 `core`（核心库）或 `expanded`（扩展库）。
+- `--cssci`：中文社会科学引文索引分级，可选 `core`（正刊 C 刊）或 `expanded`（扩展版 C 扩）。
+- `--abdc`：国际商学院学术期刊评级，如 `--abdc A*`、`--abdc A`、`--abdc B`、`--abdc C`，可重复。
+- `--cas`：中科院期刊分区（服务端开关受控），如 `--cas 1区`、`--cas 2区`，可重复。
+- `--jcr`：JCR 影响因子四分位数（服务端开关受控），如 `--jcr Q1`、`--jcr Q2`，可重复。
+- `--directory`：通用底层目录标签过滤，如 `--directory fms:T1`、`--directory ami:权威`。
+- `--conference` / `--conf`：严格仅筛选会议论文集出版物（与 `--journal` 独立或互斥）。
+- `--journal`：严格仅筛选学术期刊出版物。
+- `--author`：作者姓名精确短语过滤，如 `--author "Albert Gu"`。
+- `--oa`：仅筛选具备开放获取全文（Open Access）的文献。
 
-`--year-from`、`--year-to`：包含起止年份的闭区间；可只提供一端。不要使用已移除的 `--year`。
+### 输出与投影模式
 
-`--type`：`journal_article|review|meta_analysis|clinical_trial|case_report`，可重复。
+- `--title-only`：仅输出清洗后的纯文本标题（一行一篇，零表头零边框零游标），专用于 Unix 管道。
+- `--detailed`：展开富文本卡片模式（输出多源标识、期刊/年份/类型、作者、目录评级、学科主题、关键词、MeSH、OA 直链与完整摘要）。
+- `--fields`：逗号分隔的源字段动态投影裁剪，如 `--fields id,title,venue.name,directory_facts`。
 
-翻页：
+### 翻页
 
 ```text
 autoverse --json --quiet search --cursor <token> --limit 20
 ```
 
-cursor 模式禁止 query、domain、mode、year-from、year-to 和 type。token 不透明。
+cursor 模式禁止 query 及所有过滤条件（保持与首屏完全一致的分页序列）。token 不透明。
 
 ## Resolve and Batch
 
@@ -111,11 +130,20 @@ autoverse --json --quiet related <prefixed-id> --via references|cited-by|similar
   "authors": ["A. Smith", "B. Jones"],
   "author_details": [{"name":"A. Smith","sequence":1,"author_id":"a1","orcid":null,"affiliations":[]}],
   "publication_types": ["review"],
-  "identifiers": {"doi": "10.x/y", "pmid": "123"},
-  "abstract": "...",
+  "identifiers": {"doi": "10.x/y", "pmid": "123", "corpusid": "284789554"},
+  "abstract": "Full abstract text...",
   "citation_counts": [{"provider":"openalex","value":42}],
   "open_access": {"is_oa":true,"status":"gold","url":"https://...","license":"cc-by","provider":"openalex"},
-  "subjects": ["oncology"]
+  "is_oa": true,
+  "oa_url": "https://...",
+  "directory_facts": [{"scheme":"ccf","tier":"A","category":"AI","release":"2022"}],
+  "directory_tag_keys": ["ccf:A", "cas:1区", "jcr:Q1"],
+  "topics": [{"label":"Artificial Intelligence","score":0.95}],
+  "keywords": ["Machine Learning", "Neural Networks"],
+  "mesh_terms": ["Algorithms"],
+  "is_retracted": false,
+  "metrics": {"fwci": 2.15},
+  "subjects": ["Computer Science"]
 }
 ```
 
