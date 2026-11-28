@@ -27,12 +27,12 @@ autoverse [--json] [--quiet] [--api-base URL] [--api-key KEY] [--profile NAME] <
 
 | 命令 | 点数 | 主要参数 | 机器 data |
 |---|---:|---|---|
-| `search` | 1；expanded 2；cursor 0 | query、domain、mode、year-from、year-to、type、exclude、ccf、cast、pku、cscd、cssci、abdc、cas、jcr、directory、conference、journal、author、oa、title-only、detailed、fields、limit、cursor | PaperCard 列表、next_cursor |
-| `resolve` | 1 | prefixed identifier | PaperDetail |
+| `search` | 1；expanded 2；cursor 0 | query、domain、mode、year-from、year-to、type、exclude、oa、journal、conference、author、目录分级选项、title-only、detailed、fields、limit、cursor | PaperCard 列表、next_cursor |
+| `resolve` | 1 | prefixed identifier（`doi:`、`pmid:`、`pmcid:`、`arxiv:`、`openalex:` 等） | PaperDetail |
 | `batch` | 1/调用 | `-f/--file`，1–50 ID | identifier + PaperDetail/error |
 | `authors` | 1 | name | 完整 AuthorCard 列表 |
-| `related` | 1/via/page；DOI 内嵌 resolve 另 1 | identifier、via、limit、offset | PaperCard 列表、via、seed、next_offset |
-| `export` | 0 | CLI 0.3.3+：`--format ris|bibtex|markdown`，`-f/--file`；0.3.4+：`-o/--output` | `{format,text,count,skipped}`；支持 `-o` 时另有 `path` |
+| `related` | 1/via/page；`openalex:` 内嵌 resolve 另 1 | identifier、via、limit、offset | PaperCard 列表、via、seed、next_offset |
+| `export` | 0 | `--format ris|bibtex|markdown`，`-f/--file`，`-o/--output` | `{format,text,count,skipped}`；指定 `-o` 时另有 `path` |
 
 ## Search
 
@@ -42,32 +42,43 @@ autoverse [--json] [--quiet] [--api-base URL] [--api-key KEY] [--profile NAME] <
 autoverse --json --quiet search "<query>" --limit 20
 ```
 
-### 多维过滤选项
+### 1. 服务端生效过滤选项
 
 - `--domain`：`auto|medicine|computer_science`
-- `--mode`：`auto|relevance|systematic|expanded`
+- `--mode`：`auto|relevance|systematic|expanded`（`expanded` 耗 2 点数）
 - `--year-from`、`--year-to`：包含起止年份的闭区间；可只提供一端。不要使用已移除的 `--year`。
 - `--type`：`journal_article|review|meta_analysis|clinical_trial|case_report`，可重复。
-- `--exclude`：排除包含指定词汇的论文，如 `--exclude survey`，可重复。
-- `--ccf`：中国计算机学会刊会评级，如 `--ccf A`、`--ccf B`、`--ccf C`，可重复（OR 并集）。
-- `--cast`：中国科协高质量科技期刊分级，如 `--cast T1`、`--cast T2`、`--cast T3`，可重复。
-- `--pku`：北京大学《中文核心期刊要目总览》收录期刊过滤布尔开关。
-- `--cscd`：中国科学引文数据库分级，可选 `core`（核心库）或 `expanded`（扩展库）。
-- `--cssci`：中文社会科学引文索引分级，可选 `core`（正刊 C 刊）或 `expanded`（扩展版 C 扩）。
-- `--abdc`：国际商学院学术期刊评级，如 `--abdc A*`、`--abdc A`、`--abdc B`、`--abdc C`，可重复。
-- `--cas`：中科院期刊分区（服务端开关受控），如 `--cas 1区`、`--cas 2区`，可重复。
-- `--jcr`：JCR 影响因子四分位数（服务端开关受控），如 `--jcr Q1`、`--jcr Q2`，可重复。
-- `--directory`：通用底层目录标签过滤，如 `--directory fms:T1`、`--directory ami:权威`。
-- `--conference` / `--conf`：严格仅筛选会议论文集出版物（与 `--journal` 独立或互斥）。
-- `--journal`：严格仅筛选学术期刊出版物。
-- `--author`：作者姓名精确短语过滤，如 `--author "Albert Gu"`。
-- `--oa`：仅筛选具备开放获取全文（Open Access）的文献。
+- `--limit`：1–50，默认 20。
+
+### 2. 客户端页内后过滤选项（CLI 0.3.10+ 本地兜底生效）
+
+下列选项既透传给服务端，也在 CLI 本地对当前返回页生效（因此返回条数可能少于 `--limit`）：
+
+- `--exclude`：排除标题或摘要中包含指定词汇的论文（不区分大小写），如 `--exclude survey`，可重复。
+- `--oa`：仅保留 `is_oa == true` 的开放获取文献。
+- `--conference` / `--conf`：仅保留会议论文集出版物（匹配 `venue_type` 或 `publication_types`）。
+- `--journal`：仅保留学术期刊出版物。
+- `--author`：作者姓名子串匹配，如 `--author "Albert Gu"`。
+
+### 3. 目录分级过滤选项（依赖服务端 Catalog 开关）
+
+当目标 relay 开启 Catalog 服务时生效；当服务端关闭 Catalog 时会被服务端忽略（不报错、不过滤），此时请在拿到 JSON 后自行按 `venue` 核对：
+
+- `--ccf`：中国计算机学会刊会评级（`A`/`B`/`C`，可重复）。
+- `--cast`：中国科协高质量科技期刊分级（`T1`/`T2`/`T3`，可重复）。
+- `--pku`：北京大学《中文核心期刊要目总览》布尔开关。
+- `--cscd`：中国科学引文数据库分级（`core`/`expanded`）。
+- `--cssci`：中文社会科学引文索引分级（`core`/`expanded`）。
+- `--abdc`：国际商学院学术期刊评级（`A*`/`A`/`B`/`C`，可重复）。
+- `--cas`：中科院期刊分区（如 `1区`、`2区`，可重复）。
+- `--jcr`：JCR 四分位数（如 `Q1`、`Q2`，可重复）。
+- `--directory`：通用目录标签（如 `fms:T1`）。
 
 ### 输出与投影模式
 
-- `--title-only`：仅输出清洗后的纯文本标题（一行一篇，零表头零边框零游标），专用于 Unix 管道。
+- `--title-only`：仅输出清洗后的纯文本标题（一行一篇，零表头零边框零游标），专用于管道。
 - `--detailed`：展开富文本卡片模式（输出多源标识、期刊/年份/类型、作者、目录评级、学科主题、关键词、MeSH、OA 直链与完整摘要）。
-- `--fields`：逗号分隔的源字段动态投影裁剪，如 `--fields id,title,venue.name,directory_facts`。
+- `--fields`：可选的源字段稀疏投影（仅在服务端支持时生效），如 `--fields id,title,venue.name`。
 
 ### 翻页
 
@@ -79,7 +90,7 @@ cursor 模式禁止 query 及所有过滤条件（保持与首屏完全一致的
 
 ## Resolve and Batch
 
-`resolve` 接受 `doi:`、`pmid:`、`pmcid:`、`arxiv:`。
+`resolve` 接受 `doi:`、`pmid:`、`pmcid:`、`arxiv:`、`openalex:` 等稳定前缀标识符。
 
 `batch` 文件支持路径或 `--file -` 从 stdin 读取。文件必须 UTF-8、一行一个 ID、1–50 条。
 
@@ -94,7 +105,7 @@ autoverse --json --quiet export --format ris --file -
 
 - `--format` 只接受小写 `ris`、`bibtex`、`markdown`。
 - `-f` 与 `batch` 相同：路径或 `-` 表示标准输入。文件必须是 UTF-8 JSON。
-- CLI 0.3.3 从 `data.text` 取得组装文本，由调用方保存。CLI 0.3.4 起的 `-o` / `--output` 可直接写入 UTF-8 文件；使用前核对当前 `export --help` 是否列出该参数，避免对 0.3.3 传入未支持的参数。
+- `-o` / `--output` 可直接写入 UTF-8 文件（CLI 0.3.4+）；未传 `-o` 时从 `data.text` 取得组装文本。
 - `request_id` 为 `null`。`count` 为写出条数，`skipped` 为无标题而跳过的条数。有 `-o` 时 `path` 为写入路径。
 
 ## Related
@@ -104,13 +115,17 @@ autoverse --json --quiet related <prefixed-id> --via references|cited-by|similar
 ```
 
 - `references` / `cited-by` 支持 `--offset`；
-- `similar` 固定 source=recent，禁止 offset；
-- pmid 直接变成 `PMID:<digits>`；
-- semantic_scholar 使用 paperId；
-- `s2:<digits>` 变成 `CorpusId:<digits>`；
-- `pmcid:PMC10328000` 与 `pmcid:10328000` 都变成 `PMCID:10328000`；
-- DOI 或含斜杠 ID 先 resolve，再选 path-safe ID；
-- 裸数字拒绝；
+- `similar` 固定 `source=recent`，禁止 `--offset`；
+- **直连 ID（仅耗 1 点数，无需预 `resolve`，CLI 0.3.10+）**：
+  - `doi:<value>` 或裸 `10.xxx/yyy` 直接映射为 `DOI:<value>`（自动剥离 `https://doi.org/` 前缀并对 `/` 做 URL 编码）；
+  - `pmid:<digits>` → `PMID:<digits>`；
+  - `semantic_scholar:<paperId>` → `<paperId>`；
+  - `s2:<digits>` → `CorpusId:<digits>`；
+  - `mag:<digits>` → `MAG:<digits>`；
+  - `pmcid:PMC10328000` / `pmcid:10328000` → `PMCID:10328000`；
+  - `arxiv:<id>` → `ARXIV:<id>`（支持含斜杠的早期编号如 `hep-th/9901001`）；
+- **需预解析 ID**：`openalex:<id>` 先调 `resolve`（另耗 1 点数），按 `pmid` → `semantic_scholar` → `corpus_id` → `pmcid` → `arxiv` → `mag` → `doi` 依次选取可用 ID；
+- 裸数字拒绝（`RELATED_ID_PREFIX_REQUIRED`）；
 - `references` / `cited-by` 在上游提供引用边信息时保留 `relation.contexts/intents/is_influential`；没有边信息时省略 `relation`；`similar` 不产生 `relation`；
 - 503 不降级 search。
 
@@ -130,7 +145,7 @@ autoverse --json --quiet related <prefixed-id> --via references|cited-by|similar
   "authors": ["A. Smith", "B. Jones"],
   "author_details": [{"name":"A. Smith","sequence":1,"author_id":"a1","orcid":null,"affiliations":[]}],
   "publication_types": ["review"],
-  "identifiers": {"doi": "10.x/y", "pmid": "123", "corpusid": "284789554"},
+  "identifiers": {"doi": "10.x/y", "pmid": "123", "semantic_scholar": "abc123", "corpus_id": "284789554"},
   "abstract": "Full abstract text...",
   "citation_counts": [{"provider":"openalex","value":42}],
   "open_access": {"is_oa":true,"status":"gold","url":"https://...","license":"cc-by","provider":"openalex"},
@@ -147,9 +162,9 @@ autoverse --json --quiet related <prefixed-id> --via references|cited-by|similar
 }
 ```
 
-`search`、`resolve`、`batch` 和 `related` 使用同一公开科研字段集合（上表全部字段）。`batch.items[].paper` 与 `resolve.data` 保持一致；`search.data.items[]` 与 `related.data.items[]` 也使用同一形状。被引按来源分别返回，不合成单一数字。
+`search`、`resolve`、`batch` 和 `related` 使用同一公开科研字段集合（上表全部字段）。`batch.items[].paper` 与 `resolve.data` 保持一致；`search.data.items[]` 与 `related.data.items[]` 也使用同一形状。被引按来源分别返回（读取 `citation_counts[0].value`），不合成单一数字。
 
-`authors` 额外返回 aliases、paper_count、citation_counts、h_index 与 external_ids。`related` 的 `references` / `cited-by` 条目在上游提供引用边字段时附加 `relation`（包含 `contexts`、`intents`、`is_influential`）；`similar` 不附加 `relation`。没有引用边信息时省略该键，不返回空的伪关系。
+`authors` 额外返回 `aliases`、`paper_count`、`citation_counts`、`h_index` 与 `external_ids`。`related` 的 `references` / `cited-by` 条目在上游提供引用边字段时附加 `relation`（包含 `contexts`、`intents`、`is_influential`）；`similar` 不附加 `relation`。没有引用边信息时省略该键，不返回空的伪关系。
 
 默认不返回 route、source_status、usage、sources、provenance、conflicts 或 Provider 原始对象。高级原始调试才使用 `api`。
 
@@ -170,9 +185,10 @@ autoverse --json --quiet related <prefixed-id> --via references|cited-by|similar
 | `EXPORT_INPUT_INVALID` | 换成 `search` / `resolve` / `batch` 成功包或题录数组 |
 | `EXPORT_NO_RECORDS` | 输入须至少一篇带非空标题的题录 |
 | `BATCH_LIMIT_EXCEEDED` | 拆成最多 50 条 |
-| `RELATED_ID_PREFIX_REQUIRED/INVALID/UNUSABLE` | 使用 path-safe prefixed ID |
+| `RELATED_ID_PREFIX_REQUIRED/INVALID/UNUSABLE` | 改用带前缀的 `doi:`、`pmid:`、`semantic_scholar:`、`pmcid:`、`arxiv:`、`s2:` 或 `mag:` |
 | `RELATED_OFFSET_NOT_SUPPORTED` | similar 移除 offset |
-| `REQUEST_OUTCOME_UNKNOWN` | 查 usage，不重发 |
+| `CONNECT_TIMEOUT` / `POOL_TIMEOUT` / `NETWORK_ERROR` | 未发出计费请求；排查代理/网络后按 `retryable` 最多再试 1 次 |
+| `REQUEST_OUTCOME_UNKNOWN` | 请求已发出但未收到响应；查 usage，不重发 |
 | `ALL_SOURCES_UNAVAILABLE` | 按 retryable 最多一次，然后停口 |
 
 ## Escape Hatch

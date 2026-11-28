@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "name": "autoverse-skills",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "requires_cli": ">=0.3.0,<0.4.0",
   "skills": {
-    "autoverse-cli": "0.3.0",
-    "autoverse-seed-expand": "0.3.2",
-    "autoverse-topic-prep": "0.2.0",
-    "universe-research": "0.4.0"
+    "autoverse-cli": "0.3.1",
+    "autoverse-seed-expand": "0.3.3",
+    "autoverse-topic-prep": "0.2.1",
+    "universe-research": "0.4.1"
   }
 }

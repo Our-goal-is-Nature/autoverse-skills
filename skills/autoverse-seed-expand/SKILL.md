@@ -2,7 +2,7 @@
 name: autoverse-seed-expand
 description: 用户已经给出一篇具体论文的题名、简称、DOI、PMID、PMCID、arXiv 或 Semantic Scholar ID，或给出作者姓名、ORCID，希望理解该论文的参考文献、后续引用与相关工作，或查找该作者的其他著作时使用。用户只有较宽的研究方向、尚未给出具体论文或作者时不要使用。
 metadata:
-  version: 0.3.2
+  version: 0.3.3
 ---
 
 # Autoverse Seed Expand
@@ -15,7 +15,7 @@ metadata:
 - Agent 先确认用户要的是沿一篇给定论文扩展引文，或沿一位给定作者查找著作，而不是撰写文献综述，也不是整理开题前的研究认识。用户未说明的范围，Agent 按下列默认继续，并在对话中说明所用默认。Agent 不必为已给出的信息再问一轮。
 - 默认如下。Agent 以近五年文献为主，题目的奠基研究仍纳入。Agent 只依据摘要作判断。Agent 交文稿（`.md`）与证据表（`.csv`），不交 PDF。
 - 用户给出 DOI、PMID、PMCID、arXiv 编号或 Semantic Scholar ID 时，Agent 用 `resolve` 认篇。用户只给出题名、简称，或篇目身份尚不确定时，Agent 先用 `search` 检索（必要时结合 `--author` 或 `--year-from` 精确消歧），比较题名、作者和年份后再认篇。用户给出作者姓名时，Agent 用 `authors` 认人，比较返回的作者记录后再继续。用户给出 ORCID 时，Agent 仍用姓名调用 `authors`，并在对话中用该 ORCID 核对作者身份。Agent 不得臆造 `authors` 的其他旗标。用户先给出一篇论文、再要求查看该文作者的其他著作时，Agent 先认篇，从 `resolve` 或 `batch` 取得作者姓名，再用 `authors` 认人，然后检索该作者的其他著作。
-- 出发对象为论文时，Agent 按用户关心的问题分别检索参考文献、后续引用或相近工作。出发对象为作者时，Agent 先确认作者身份，再检索该作者的著作，并对有价值的篇目继续检索参考文献、后续引用或相近工作。同名作者尚未分辨清楚时，Agent 先核对该作者的所属机构、合作者或代表作。Agent 不得把不同人的著作写成同一份名单。Agent 依检索结果修改检索式。Agent 不得以调用次数或检索排序代替对文献的判断。
+- 出发对象为论文时，Agent 按用户关心的问题分别检索参考文献、后续引用或相近工作（`related` 支持直接传入 `doi:<值>`、`pmid:<数字>`、`semantic_scholar:<id>`、`arxiv:<id>`、`pmcid:<id>`、`mag:<数字>` 或 `openalex:<id>`）。出发对象为作者时，Agent 先确认作者身份，再检索该作者的著作，并对有价值的篇目继续检索参考文献、后续引用或相近工作。同名作者尚未分辨清楚时，Agent 先核对该作者的所属机构、合作者或代表作。Agent 不得把不同人的著作写成同一份名单。Agent 依检索结果修改检索式。Agent 不得以调用次数或检索排序代替对文献的判断。
 - 除下列示例外的参数，或命令不能执行时，Agent 再读取 `autoverse-cli` 或命令说明。Agent 不臆测选项名称。
 - Agent 发现文献、认篇与认人只走下列 Autoverse 命令。Agent 不得把网页检索或其他站点当作发现文献的入口。Agent 不得打开出版页补题录。
 - Agent 纳入两篇及以上时，把标识写入 `ids.txt`，用 `batch` 一次认篇。Agent 不要对每篇单独 `resolve`。
